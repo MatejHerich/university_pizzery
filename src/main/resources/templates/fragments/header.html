@@ -3,7 +3,10 @@
         xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" th:href="@{/}">🍕 UKF Pizzeria</a>
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" th:href="@{/}">
+                <img th:src="@{/images/logo.webp}" alt="UKF Pizzeria" height="34" class="rounded">
+                <span>UKF Pizzeria</span>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
