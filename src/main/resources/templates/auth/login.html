@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="sk">
+<head>
+    <title>Prihlásenie</title>
+</head>
+<body>
+<div layout:fragment="content" class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Prihlásenie</h2>
+
+                <div th:if="${loginError}" class="alert alert-danger">
+                    Nesprávny email alebo heslo.
+                </div>
+                <div th:if="${logoutSuccess}" class="alert alert-info">
+                    Boli ste úspešne odhlásený.
+                </div>
+                <div th:if="${registerSuccess}" class="alert alert-success">
+                    Registrácia prebehla úspešne. Teraz sa môžete prihlásiť.
+                </div>
+
+                <form th:action="@{/auth/login}" method="post">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" name="email" class="form-control" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Heslo</label>
+                        <input type="password" id="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Prihlásiť sa</button>
+                </form>
+
+                <p class="mt-3 mb-0 text-center small">
+                    Nemáte účet? <a th:href="@{/auth/register}">Registrujte sa</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
