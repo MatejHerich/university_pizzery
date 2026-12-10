@@ -24,6 +24,9 @@
                         <span th:if="${!pizza.vegan and pizza.vegetarian}" class="badge bg-success-subtle text-success border border-success-subtle">Vegetariánska</span>
                         <span th:if="${pizza.spicy}" class="badge bg-danger">Pikantná</span>
                         <span th:each="tagName : ${pizza.tags}"
+                              th:if="${!(pizza.spicy and 'Pikantná'.equalsIgnoreCase(tagName))
+                                       and !(pizza.vegetarian and 'Vegetariánska'.equalsIgnoreCase(tagName))
+                                       and !(pizza.vegan and 'Vegánska'.equalsIgnoreCase(tagName))}"
                               th:text="${tagName}"
                               class="badge bg-secondary-subtle text-secondary"></span>
                     </div>
