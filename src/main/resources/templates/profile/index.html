@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="sk">
+<head>
+    <title>Môj profil</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h1 class="h3 mb-4">Môj profil</h1>
+
+    <div class="row g-4">
+        <!-- Osobné údaje -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Osobné a kontaktné údaje</h2>
+
+                    <div th:if="${profileSuccess}" class="alert alert-success">
+                        Údaje profilu boli úspešne uložené.
+                    </div>
+
+                    <form th:action="@{/profile}" th:object="${profileForm}" method="post" novalidate>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label">Meno *</label>
+                                <input type="text" id="firstName" th:field="*{firstName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label">Priezvisko *</label>
+                                <input type="text" id="lastName" th:field="*{lastName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email *</label>
+                                <input type="email" id="email" th:field="*{email}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Telefón (+421XXXXXXXXX)</label>
+                                <input type="text" id="phone" th:field="*{phone}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="city" class="form-label">Mesto</label>
+                                <input type="text" id="city" th:field="*{city}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('city')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="birthDate" class="form-label">Dátum narodenia</label>
+                                <input type="date" id="birthDate" th:field="*{birthDate}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('birthDate')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Adresa (ulica a číslo)</label>
+                            <input type="text" id="address" th:field="*{address}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Uložiť zmeny</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zmena hesla -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Zmena hesla</h2>
+
+                    <div th:if="${passwordSuccess}" class="alert alert-success">
+                        Heslo bolo úspešne zmenené.
+                    </div>
+
+                    <form th:action="@{/profile/password}" th:object="${passwordChangeForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">Aktuálne heslo *</label>
+                            <input type="password" id="currentPassword" th:field="*{currentPassword}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('currentPassword')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">Nové heslo *</label>
+                            <input type="password" id="newPassword" th:field="*{newPassword}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="confirmNewPassword" class="form-label">Potvrdenie nového hesla *</label>
+                            <input type="password" id="confirmNewPassword" th:field="*{confirmNewPassword}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('confirmNewPassword')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmNewPassword')}" th:errors="*{confirmNewPassword}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning">Zmeniť heslo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
