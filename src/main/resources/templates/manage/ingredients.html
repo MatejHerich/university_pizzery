@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="sk">
+<head>
+    <title>Správa ingrediencií</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div th:replace="~{manage/fragments/tabs :: tabs('ingredients')}"></div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="row g-4">
+        <!-- Formulár pre pridanie / úpravu -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"
+                        th:text="${editingId != null} ? 'Upraviť ingredienciu' : 'Nová ingrediencia'"></h2>
+
+                    <form th:action="${editingId != null} ? @{/manage/ingredients/{id}(id=${editingId})} : @{/manage/ingredients}"
+                          th:object="${ingredientForm}" method="post" novalidate>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Názov *</label>
+                            <input type="text" id="name" th:field="*{name}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Popis</label>
+                            <textarea id="description" th:field="*{description}" rows="2" class="form-control"
+                                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="base" th:field="*{base}">
+                                <label class="form-check-label" for="base">Základ pizze (omáčka)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="vegetarian" th:field="*{vegetarian}">
+                                <label class="form-check-label" for="vegetarian">Vegetariánska</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="vegan" th:field="*{vegan}">
+                                <label class="form-check-label" for="vegan">Vegánska (automaticky aj vegetariánska)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="spicy" th:field="*{spicy}">
+                                <label class="form-check-label" for="spicy">Pikantná</label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1"
+                                    th:text="${editingId != null} ? 'Uložiť zmeny' : 'Pridať ingredienciu'"></button>
+                            <a th:if="${editingId != null}" th:href="@{/manage/ingredients}"
+                               class="btn btn-outline-secondary">Zrušiť</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zoznam ingrediencií -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Názov</th>
+                            <th>Vlastnosti</th>
+                            <th class="text-end">Akcie</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ing : ${ingredients}">
+                            <td>
+                                <div class="fw-semibold" th:text="${ing.name}"></div>
+                                <small class="text-muted" th:if="${ing.description != null}" th:text="${ing.description}"></small>
+                            </td>
+                            <td>
+                                <span th:if="${ing.base}" class="badge bg-primary">Základ</span>
+                                <span th:if="${ing.vegan}" class="badge bg-success">Vegánska</span>
+                                <span th:if="${!ing.vegan and ing.vegetarian}" class="badge bg-success-subtle text-success border border-success-subtle">Vegetariánska</span>
+                                <span th:if="${ing.spicy}" class="badge bg-danger">Pikantná</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/manage/ingredients/{id}/edit(id=${ing.id})}"
+                                   class="btn btn-sm btn-outline-primary">Upraviť</a>
+                                <form th:action="@{/manage/ingredients/{id}/delete(id=${ing.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Naozaj chcete odstrániť túto ingredienciu?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Zmazať</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

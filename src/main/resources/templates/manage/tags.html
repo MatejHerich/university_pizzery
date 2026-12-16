@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="sk">
+<head>
+    <title>Správa tagov</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div th:replace="~{manage/fragments/tabs :: tabs('tags')}"></div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="row g-4">
+        <!-- Formulár pre pridanie / úpravu tagu -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"
+                        th:text="${editingId != null} ? 'Upraviť tag' : 'Nový tag'"></h2>
+
+                    <form th:action="${editingId != null} ? @{/manage/tags/{id}(id=${editingId})} : @{/manage/tags}"
+                          th:object="${tagForm}" method="post" novalidate>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Názov tagu *</label>
+                            <input type="text" id="name" th:field="*{name}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1"
+                                    th:text="${editingId != null} ? 'Uložiť zmeny' : 'Pridať tag'"></button>
+                            <a th:if="${editingId != null}" th:href="@{/manage/tags}"
+                               class="btn btn-outline-secondary">Zrušiť</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zoznam tagov -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Názov tagu</th>
+                            <th class="text-end">Akcie</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tag : ${tags}">
+                            <td class="fw-semibold" th:text="${tag.name}"></td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/manage/tags/{id}/edit(id=${tag.id})}"
+                                   class="btn btn-sm btn-outline-primary">Upraviť</a>
+                                <form th:action="@{/manage/tags/{id}/delete(id=${tag.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Naozaj chcete odstrániť tento tag? Odstráni sa aj z priradených pízz.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Zmazať</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

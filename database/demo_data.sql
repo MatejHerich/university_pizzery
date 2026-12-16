@@ -107,3 +107,10 @@ INSERT INTO `pizza_tag` (`pizza_id`, `tag_id`) VALUES
                                                    (8, 1), (8, 5),
                                                    (9, 1),
                                                    (10, 5), (10, 8);
+
+-- 8. Pridanie demo účtov
+SET @demo_hash = (SELECT `password_hash` FROM `customer` ORDER BY `id` ASC LIMIT 1);
+INSERT INTO `customer` (`username`, `password_hash`, `first_name`, `last_name`, `email`, `role`, `city`, `address`, `phone`, `created_at`, `hired_on`) VALUES
+                                                                                                                                                           ('kuchar',  @demo_hash, 'Peter', 'Kuchár',  'kuchar@ukfpizzeria.sk',  'ROLE_COOK',    'Nitra', 'Trieda A. Hlinku 1', '+421901111111', NOW(), '2025-01-15'),
+                                                                                                                                                           ('kurier',  @demo_hash, 'Marek', 'Kuriér',  'kurier@ukfpizzeria.sk',  'ROLE_COURIER', 'Nitra', 'Štefánikova 12',     '+421902222222', NOW(), '2025-02-01'),
+                                                                                                                                                           ('manazer', @demo_hash, 'Jana',  'Manažér', 'manazer@ukfpizzeria.sk', 'ROLE_MANAGER', 'Nitra', 'Kupecká 5',          '+421903333333', NOW(), '2024-09-01');

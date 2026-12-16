@@ -1,0 +1,20 @@
+<div th:fragment="tabs(activeTab)" xmlns:th="http://www.thymeleaf.org" class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="h3 mb-0">Správa ponuky</h1>
+    </div>
+
+    <ul class="nav nav-tabs">
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'pizzas'} ? 'active'"
+               th:href="@{/manage/pizzas}">Pizze</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'ingredients'} ? 'active'"
+               th:href="@{/manage/ingredients}">Ingrediencie</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'tags'} ? 'active'"
+               th:href="@{/manage/tags}">Tagy</a>
+        </li>
+    </ul>
+</div>
