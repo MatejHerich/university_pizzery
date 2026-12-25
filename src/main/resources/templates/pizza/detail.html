@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}" lang="sk">
 <head>
@@ -10,6 +11,8 @@
     <div class="mb-3">
         <a th:href="@{/pizzas}" class="text-decoration-none">&larr; Späť na ponuku pízz</a>
     </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
     <div class="card shadow-sm border-0 overflow-hidden">
         <div class="row g-0">
@@ -52,14 +55,35 @@
 
                     <div th:if="${!#lists.isEmpty(pizza.sizes)}" class="list-group">
                         <div th:each="ps : ${pizza.sizes}"
-                             class="list-group-item d-flex justify-content-between align-items-center">
+                             class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <div>
                                 <strong th:text="${ps.sizeName}"></strong>
                                 <span class="text-muted small ms-1" th:text="'(' + ${ps.diameterCm} + ' cm)'"></span>
                             </div>
-                            <span class="fw-bold fs-5"
-                                  th:text="${#numbers.formatDecimal(ps.price, 1, 2)} + ' €'"></span>
+
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fw-bold fs-5"
+                                      th:text="${#numbers.formatDecimal(ps.price, 1, 2)} + ' €'"></span>
+
+                                <form sec:authorize="hasRole('CUSTOMER')"
+                                      th:action="@{/cart/add}" method="post"
+                                      class="d-flex align-items-center gap-2">
+                                    <input type="hidden" name="pizzaSizeId" th:value="${ps.id}">
+                                    <input type="hidden" name="returnSlug" th:value="${pizza.slug}">
+                                    <input type="number" name="quantity" value="1" min="1" max="20"
+                                           class="form-control form-control-sm text-center" style="width: 68px;"
+                                           aria-label="Množstvo">
+                                    <button type="submit" class="btn btn-primary btn-sm text-nowrap">
+                                        Do košíka
+                                    </button>
+                                </form>
+                            </div>
                         </div>
+                    </div>
+
+                    <div sec:authorize="isAnonymous()" class="alert alert-light border mt-3 mb-0 small">
+                        Pre pridanie pizze do košíka sa <a th:href="@{/auth/login}">prihláste</a>
+                        alebo <a th:href="@{/auth/register}">zaregistrujte</a>.
                     </div>
                 </div>
             </div>
