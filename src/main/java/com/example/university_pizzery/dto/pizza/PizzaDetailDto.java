@@ -11,6 +11,7 @@ public class PizzaDetailDto {
     private final String description;
     private final String slug;
     private final String imageUrl;
+    private final boolean deleted;
     private final List<String> tags;
     private final List<IngredientDto> ingredients;
     private final List<PizzaSizeDto> sizes;
@@ -19,13 +20,14 @@ public class PizzaDetailDto {
     private final boolean spicy;
 
     public PizzaDetailDto(Integer id, String name, String description, String slug, String imageUrl,
-                          List<String> tags, List<IngredientDto> ingredients, List<PizzaSizeDto> sizes,
-                          boolean vegan, boolean vegetarian, boolean spicy) {
+                          boolean deleted, List<String> tags, List<IngredientDto> ingredients,
+                          List<PizzaSizeDto> sizes, boolean vegan, boolean vegetarian, boolean spicy) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.slug = slug;
         this.imageUrl = imageUrl;
+        this.deleted = deleted;
         this.tags = tags;
         this.ingredients = ingredients;
         this.sizes = sizes;
@@ -34,7 +36,7 @@ public class PizzaDetailDto {
         this.spicy = spicy;
     }
 
-    public static PizzaDetailDto from(Pizza pizza, List<PizzaSizeDto> activeSizes, List<IngredientDto> ingredients) {
+    public static PizzaDetailDto from(Pizza pizza, List<PizzaSizeDto> sizes, List<IngredientDto> ingredients) {
         List<String> tagNames = pizza.getTags().stream()
                 .map(Tag::getName)
                 .sorted()
@@ -50,9 +52,10 @@ public class PizzaDetailDto {
                 pizza.getDescription(),
                 pizza.getSlug(),
                 pizza.getImageUrl(),
+                pizza.isDeleted(),
                 tagNames,
                 ingredients,
-                activeSizes,
+                sizes,
                 vegan,
                 vegetarian,
                 spicy
@@ -77,6 +80,10 @@ public class PizzaDetailDto {
 
     public String getImageUrl() {
         return imageUrl;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
     }
 
     public List<String> getTags() {

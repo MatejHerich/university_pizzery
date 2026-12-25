@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="sk">
+<head>
+    <title>Správa pízz</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div th:replace="~{manage/fragments/tabs :: tabs('pizzas')}"></div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-muted mb-0">Prehľad aktívnych aj vyradených pízz v systéme</p>
+        <a th:href="@{/manage/pizzas/new}" class="btn btn-primary">+ Nová pizza</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Pizza</th>
+                    <th>Veľkosti a ceny</th>
+                    <th>Stav</th>
+                    <th class="text-end">Akcie</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="pizza : ${pizzas}" th:classappend="${pizza.deleted} ? 'table-secondary text-muted'">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img th:src="${pizza.imageUrl}" th:alt="${pizza.name}"
+                                 class="rounded object-fit-cover" style="width: 56px; height: 56px;">
+                            <div>
+                                <div class="fw-semibold" th:text="${pizza.name}"></div>
+                                <small class="text-muted" th:text="'/' + ${pizza.slug}"></small>
+                                <div class="mt-1" th:if="${!#lists.isEmpty(pizza.tags)}">
+                                    <span th:each="tag : ${pizza.tags}"
+                                          th:text="${tag}"
+                                          class="badge bg-secondary-subtle text-secondary me-1"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span th:each="ps : ${pizza.sizes}"
+                                  th:classappend="${ps.active} ? 'text-bg-light border' : 'text-bg-secondary opacity-50'"
+                                  class="badge">
+                                <span th:text="${ps.sizeName}"></span>:
+                                <span th:text="${#numbers.formatDecimal(ps.price, 1, 2)} + ' €'"></span>
+                                <span th:if="${!ps.active}">(neakt.)</span>
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <span th:if="${!pizza.deleted}" class="badge bg-success">Aktívna</span>
+                        <span th:if="${pizza.deleted}" class="badge bg-danger">Vyradená</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:if="${!pizza.deleted}"
+                           th:href="@{/pizzas/{slug}(slug=${pizza.slug})}"
+                           class="btn btn-sm btn-outline-secondary">Detail</a>
+                        <a th:href="@{/manage/pizzas/{id}/edit(id=${pizza.id})}"
+                           class="btn btn-sm btn-outline-primary">Upraviť</a>
+
+                        <form th:if="${!pizza.deleted}"
+                              th:action="@{/manage/pizzas/{id}/delete(id=${pizza.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Naozaj chcete vyradiť túto pizzu z ponuky?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Vyradiť</button>
+                        </form>
+
+                        <form th:if="${pizza.deleted}"
+                              th:action="@{/manage/pizzas/{id}/restore(id=${pizza.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Obnoviť</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
