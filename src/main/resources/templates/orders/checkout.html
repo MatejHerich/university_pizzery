@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="sk">
+<head>
+    <title>Dokončenie objednávky</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="mb-3">
+        <a th:href="@{/cart}" class="text-decoration-none">&larr; Späť do košíka</a>
+    </div>
+
+    <h1 class="h3 mb-4">Dokončenie objednávky</h1>
+
+    <div class="row g-4">
+        <!-- Formulár doručenia -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Kontaktné a doručovacie údaje</h2>
+
+                    <form th:action="@{/orders/checkout}" th:object="${checkoutForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="contactName" class="form-label">Meno a priezvisko *</label>
+                            <input type="text" id="contactName" th:field="*{contactName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('contactName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="contactEmail" class="form-label">Email *</label>
+                                <input type="email" id="contactEmail" th:field="*{contactEmail}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('contactEmail')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="contactPhone" class="form-label">Telefón (+421XXXXXXXXX) *</label>
+                                <input type="text" id="contactPhone" th:field="*{contactPhone}" class="form-control" placeholder="+421903123456"
+                                       th:classappend="${#fields.hasErrors('contactPhone')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></div>
+                            </div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <div class="mb-3">
+                            <label for="deliveryStreet" class="form-label">Ulica a číslo domu *</label>
+                            <input type="text" id="deliveryStreet" th:field="*{deliveryStreet}" class="form-control"
+                                   placeholder="Napr. Trieda A. Hlinku 1"
+                                   th:classappend="${#fields.hasErrors('deliveryStreet')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('deliveryStreet')}" th:errors="*{deliveryStreet}"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="deliveryCity" class="form-label">Mesto *</label>
+                                <input type="text" id="deliveryCity" th:field="*{deliveryCity}" class="form-control"
+                                       placeholder="Nitra"
+                                       th:classappend="${#fields.hasErrors('deliveryCity')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('deliveryCity')}" th:errors="*{deliveryCity}"></div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="deliveryPostalCode" class="form-label">PSČ *</label>
+                                <input type="text" id="deliveryPostalCode" th:field="*{deliveryPostalCode}" class="form-control"
+                                       placeholder="949 01"
+                                       th:classappend="${#fields.hasErrors('deliveryPostalCode')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('deliveryPostalCode')}" th:errors="*{deliveryPostalCode}"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">
+                            Odoslať objednávku
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Súhrn položiek z košíka -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Súhrn objednávky</h2>
+
+                    <ul class="list-group list-group-flush mb-3">
+                        <li th:each="item : ${cart.items}"
+                            class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-semibold" th:text="${item.pizzaName}"></div>
+                                <small class="text-muted">
+                                    <span th:text="${item.sizeName}"></span>
+                                    &times; <span th:text="${item.quantity}"></span>
+                                </small>
+                            </div>
+                            <span class="fw-semibold text-nowrap"
+                                  th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)} + ' €'"></span>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="fw-semibold">Spolu na úhradu</span>
+                        <span class="fs-4 fw-bold"
+                              th:text="${#numbers.formatDecimal(cart.totalPrice, 1, 2)} + ' €'"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

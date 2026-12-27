@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="sk">
+<head>
+    <title th:text="'Objednávka #' + ${order.id}">Detail objednávky</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="mb-3">
+        <a th:href="@{/orders}" class="text-decoration-none">&larr; Späť na moje objednávky</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 mb-1" th:text="'Objednávka #' + ${order.id}"></h1>
+            <small class="text-muted">
+                Vytvorená <span th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+            </small>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge fs-6"
+                  th:classappend="${order.statusBadgeClass}"
+                  th:text="${order.status.label}"></span>
+
+            <form th:if="${order.cancellable}"
+                  th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post"
+                  onsubmit="return confirm('Naozaj chcete zrušiť túto objednávku?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Zrušiť objednávku</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Položky objednávky -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">Objednané položky</div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Pizza</th>
+                            <th>Veľkosť</th>
+                            <th class="text-end">Cena / ks</th>
+                            <th class="text-center">Množstvo</th>
+                            <th class="text-end">Spolu</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${order.items}">
+                            <td class="fw-semibold" th:text="${item.pizzaName}"></td>
+                            <td th:text="${item.sizeName}"></td>
+                            <td class="text-end text-nowrap"
+                                th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)} + ' €'"></td>
+                            <td class="text-center" th:text="${item.quantity}"></td>
+                            <td class="text-end fw-semibold text-nowrap"
+                                th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)} + ' €'"></td>
+                        </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                        <tr>
+                            <th colspan="4" class="text-end">Celková cena:</th>
+                            <th class="text-end fs-5 text-nowrap"
+                                th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)} + ' €'"></th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doručovacie údaje a časová os -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Kontaktné a doručovacie údaje</div>
+                <div class="card-body small">
+                    <div class="fw-semibold mb-1" th:text="${order.contactName}"></div>
+                    <div class="text-muted" th:text="${order.contactEmail}"></div>
+                    <div class="text-muted mb-3" th:text="${order.contactPhone}"></div>
+
+                    <div class="fw-semibold mb-1">Adresa doručenia</div>
+                    <div th:text="${order.deliveryStreet}"></div>
+                    <div th:text="${order.deliveryPostalCode} + ' ' + ${order.deliveryCity}"></div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">Priebeh spracovania</div>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Vytvorená</span>
+                        <span th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </li>
+                    <li th:if="${order.acceptedAt != null}" class="list-group-item d-flex justify-content-between">
+                        <span>Prijatá kuchyňou<span th:if="${order.cookName != null}" th:text="' (' + ${order.cookName} + ')'"></span></span>
+                        <span th:text="${#temporals.format(order.acceptedAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </li>
+                    <li th:if="${order.pickedUpAt != null}" class="list-group-item d-flex justify-content-between">
+                        <span>Prevzatá kuriérom<span th:if="${order.courierName != null}" th:text="' (' + ${order.courierName} + ')'"></span></span>
+                        <span th:text="${#temporals.format(order.pickedUpAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </li>
+                    <li th:if="${order.deliveredAt != null}" class="list-group-item d-flex justify-content-between text-success">
+                        <span>Doručená</span>
+                        <span th:text="${#temporals.format(order.deliveredAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </li>
+                    <li th:if="${order.cancelledAt != null}" class="list-group-item d-flex justify-content-between text-danger">
+                        <span>Zrušená</span>
+                        <span th:text="${#temporals.format(order.cancelledAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
