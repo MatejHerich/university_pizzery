@@ -13,10 +13,15 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     List<Order> findByCustomerIdOrderByCreatedAtDesc(Integer customerId);
     @EntityGraph(attributePaths = {"items", "cook", "courier"})
     Optional<Order> findByIdAndCustomerId(Integer id, Integer customerId);
+    @EntityGraph(attributePaths = {"items", "cook", "courier"})
     List<Order> findByStatusOrderByCreatedAtAsc(OrderStatus status);
+    @EntityGraph(attributePaths = {"items", "cook", "courier"})
     List<Order> findByStatusInOrderByCreatedAtAsc(Collection<OrderStatus> statuses);
+    @EntityGraph(attributePaths = {"items", "cook", "courier"})
     List<Order> findByCookIdAndStatusOrderByAcceptedAtAsc(Integer cookId, OrderStatus status);
+    @EntityGraph(attributePaths = {"items", "cook", "courier"})
     List<Order> findByCourierIdAndStatusOrderByPickedUpAtAsc(Integer courierId, OrderStatus status);
+    Optional<Order> findFirstByStatusOrderByIdDesc(OrderStatus status);
     long countByStatus(OrderStatus status);
     boolean existsByCustomerIdAndStatus(Integer customerId, OrderStatus status);
 }

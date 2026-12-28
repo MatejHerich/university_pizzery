@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="sk">
+<head>
+    <title>Kuchyňa</title>
+</head>
+<body>
+<div layout:fragment="content"
+     id="cook-board"
+     th:data-poll-url="@{/cook/orders/new-count}"
+     th:data-initial-count="${initialNewCount}"
+     th:data-initial-latest-id="${initialLatestOrderId}">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 mb-1">Kuchyňa – spracovanie objednávok</h1>
+            <small class="text-muted">
+                Automatická kontrola nových objednávok každých 10 sekúnd
+                &middot; posledná kontrola: <span id="last-check-time">--:--:--</span>
+            </small>
+        </div>
+        <a th:href="@{/cook/orders}" class="btn btn-outline-secondary btn-sm">Obnoviť zoznam</a>
+    </div>
+
+    <!-- AJAX upozornenie na nové objednávky (zobrazí sa bez reloadu) -->
+    <div id="new-orders-alert"
+         class="alert alert-warning d-none d-flex flex-wrap justify-content-between align-items-center gap-2 shadow-sm"
+         role="alert">
+        <div>
+            <strong>Nová objednávka v kuchyni!</strong>
+            <span id="new-orders-alert-text">Pribudli nové objednávky na spracovanie.</span>
+        </div>
+        <button type="button" id="reload-orders-btn" class="btn btn-warning btn-sm fw-semibold">
+            Načítať nové objednávky
+        </button>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="row g-4 mb-4">
+        <!-- Stĺpec 1: Nové objednávky -->
+        <div class="col-lg-6">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">
+                    Nové objednávky
+                    <span id="new-orders-badge" class="badge bg-primary ms-1" th:text="${#lists.size(newOrders)}">0</span>
+                </h2>
+            </div>
+
+            <div th:if="${#lists.isEmpty(newOrders)}" class="card shadow-sm">
+                <div class="card-body text-center text-muted py-4">
+                    Momentálne nečakajú žiadne nové objednávky.
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-3">
+                <div class="card shadow-sm border-start border-4 border-primary" th:each="order : ${newOrders}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="fw-bold fs-5" th:text="'Objednávka #' + ${order.id}"></span>
+                                <div class="small text-muted">
+                                    Vytvorená: <span th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                                </div>
+                            </div>
+                            <span class="badge bg-primary" th:text="${order.status.label}"></span>
+                        </div>
+
+                        <ul class="list-group list-group-flush mb-3 small">
+                            <li class="list-group-item px-0 py-1 d-flex justify-content-between"
+                                th:each="item : ${order.items}">
+                                <span>
+                                    <strong th:text="${item.quantity} + '×'"></strong>
+                                    <span th:text="${item.pizzaName}"></span>
+                                    <span class="text-muted" th:text="'(' + ${item.sizeName} + ')'"></span>
+                                </span>
+                            </li>
+                        </ul>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <small class="text-muted">
+                                Zákazník: <span th:text="${order.contactName}"></span>
+                                (<span th:text="${order.deliveryCity}"></span>)
+                            </small>
+                            <form th:action="@{/cook/orders/{id}/accept(id=${order.id})}" method="post">
+                                <button type="submit" class="btn btn-primary btn-sm">Prevziať do prípravy</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stĺpec 2: V príprave -->
+        <div class="col-lg-6">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">
+                    <span th:text="${isManager} ? 'V príprave (všetci kuchári)' : 'Moje v príprave'"></span>
+                    <span class="badge bg-warning text-dark ms-1" th:text="${#lists.size(preparingOrders)}">0</span>
+                </h2>
+            </div>
+
+            <div th:if="${#lists.isEmpty(preparingOrders)}" class="card shadow-sm">
+                <div class="card-body text-center text-muted py-4">
+                    Momentálne nepripravujete žiadnu objednávku.
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-3">
+                <div class="card shadow-sm border-start border-4 border-warning" th:each="order : ${preparingOrders}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="fw-bold fs-5" th:text="'Objednávka #' + ${order.id}"></span>
+                                <div class="small text-muted">
+                                    Prevzatá: <span th:text="${#temporals.format(order.acceptedAt, 'dd.MM.yyyy HH:mm')}"></span>
+                                    <span th:if="${order.cookName != null}" th:text="' · ' + ${order.cookName}"></span>
+                                </div>
+                            </div>
+                            <span class="badge bg-warning text-dark" th:text="${order.status.label}"></span>
+                        </div>
+
+                        <ul class="list-group list-group-flush mb-3 small">
+                            <li class="list-group-item px-0 py-1 d-flex justify-content-between"
+                                th:each="item : ${order.items}">
+                                <span>
+                                    <strong th:text="${item.quantity} + '×'"></strong>
+                                    <span th:text="${item.pizzaName}"></span>
+                                    <span class="text-muted" th:text="'(' + ${item.sizeName} + ')'"></span>
+                                </span>
+                            </li>
+                        </ul>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <small class="text-muted">
+                                Doručenie: <span th:text="${order.deliveryStreet} + ', ' + ${order.deliveryCity}"></span>
+                            </small>
+                            <form th:action="@{/cook/orders/{id}/ready(id=${order.id})}" method="post">
+                                <button type="submit" class="btn btn-success btn-sm">Označiť ako pripravenú</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sekcia 3: Pripravené na odber kuriérom -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Pripravené na vyzdvihnutie kuriérom</span>
+            <span class="badge bg-info text-dark" th:text="${#lists.size(readyOrders)}">0</span>
+        </div>
+        <div th:if="${#lists.isEmpty(readyOrders)}" class="card-body text-muted small">
+            Žiadna objednávka momentálne nečaká na kuriéra.
+        </div>
+        <div th:if="${!#lists.isEmpty(readyOrders)}" class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Objednávka</th>
+                    <th>Položky</th>
+                    <th>Adresa doručenia</th>
+                    <th>Kuchár</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${readyOrders}">
+                    <td class="fw-semibold" th:text="'#' + ${order.id}"></td>
+                    <td class="small">
+                        <span th:each="item, stat : ${order.items}">
+                            <span th:text="${item.quantity} + '× ' + ${item.pizzaName} + ' (' + ${item.sizeName} + ')'"></span><span th:if="${!stat.last}">, </span>
+                        </span>
+                    </td>
+                    <td class="small" th:text="${order.deliveryStreet} + ', ' + ${order.deliveryCity}"></td>
+                    <td class="small text-muted" th:text="${order.cookName != null} ? ${order.cookName} : '-'"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/cook-notifications.js}"></script>
+</th:block>
+</body>
+</html>
