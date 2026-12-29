@@ -24,4 +24,8 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     Optional<Order> findFirstByStatusOrderByIdDesc(OrderStatus status);
     long countByStatus(OrderStatus status);
     boolean existsByCustomerIdAndStatus(Integer customerId, OrderStatus status);
+    @EntityGraph(attributePaths = {"cook", "courier"})
+    List<Order> findTop10ByStatusOrderByDeliveredAtDesc(OrderStatus status);
+    @EntityGraph(attributePaths = {"cook", "courier"})
+    List<Order> findTop10ByCourierIdAndStatusOrderByDeliveredAtDesc(Integer courierId, OrderStatus status);
 }
